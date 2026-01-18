@@ -1,0 +1,107 @@
+Data Quality and Validation in ETL — Assignment Solutions
+
+Question 1: Define Data Quality in the context of ETL pipelines. Why is it more than just data cleaning?
+
+>	Data Quality refers to the accuracy, completeness, consistency, validity, and reliability of data flowing through ETL pipelines.
+
+>	It is more than just cleaning because:
+
+	- Cleaning removes obvious errors (nulls, duplicates, wrong formats).
+	- Quality ensures data is fit for business use by validating against rules, ensuring referential integrity, 
+	  and aligning with business semantics.
+	- Example: A cleaned dataset may still be misleading if transaction dates are wrong or business rules aren’t enforced.
+
+Question 2: Explain why poor data quality leads to misleading dashboards and incorrect decisions.
+
+>	Dashboards rely on aggregated and transformed data.
+
+>	Poor quality (duplicates, missing values, wrong mappings) → wrong KPIs.
+
+>	Example: Duplicate sales entries inflate revenue, missing customer IDs distort churn analysis.
+
+>	Result: Executives make strategic errors based on false insights.	
+
+
+Question 3: What is duplicate data? Explain three causes in ETL pipelines.
+
+>	Duplicate Data: Multiple records representing the same entity/transaction.
+
+>	Causes:
+
+	- Multiple source systems feeding overlapping records.
+	- Improper join logic during transformation.
+	- Reprocessing errors (same batch loaded twice).
+
+Question 4: Differentiate between exact, partial, and fuzzy duplicates
+
+>	Exact Duplicates: These are records that are identical across all fields. 
+	Every attribute matches perfectly, meaning the same transaction or entity has been loaded more than once.
+
+	Example: Two identical rows for the same customer, product, date, and amount.
+
+>	Partial Duplicates: These occur when key identifiers match, but some non-key attributes differ. 
+	The record represents the same entity but with inconsistent details.
+
+	Example: Same Customer_ID and Product_ID, but different City values.
+
+>	Fuzzy Duplicates: These are records that are not identical but are very similar, 
+	often due to typographical errors, spelling variations, or formatting differences.
+
+	Example: “Rahul Mehta” vs “Rahul Metha” or “Mumbai” vs “Bombay.”
+
+Question 5: Why should data validation be performed during transformation rather than after loading?
+
+>	During Transformation:
+
+	-	Prevents bad data from entering the warehouse.
+	-	Saves cost/time of reloading.
+
+>	After Loading:
+
+	-	Errors already propagated → harder to fix.
+	-	May require rollback and reprocessing.
+	-	Ensures downstream reports are consistent.
+
+
+Question 6: Explain how business rules help in validating data accuracy. Give an example.
+
+>	Business Rules: Logical conditions defined by domain knowledge to ensure data aligns with business expectations.
+
+>	Example:
+	-	Rule: Quantity > 0 and Txn_Amount = Quantity × Unit_Price.
+	-	If violated, record flagged as invalid.
+
+>	Ensures data reflects reality and supports reliable decision-making.
+
+SQL-Based Questions
+
+Question 7: Find duplicate keys using business key (Customer_ID + Product_ID + Txn_Date + Txn_Amount)
+
+	SELECT 	Customer_ID, Product_ID, Txn_Date, Txn_Amount, 
+    		COUNT(*) AS Duplicate_Count
+	FROM Sales_Transactions
+	GROUP BY Customer_ID, Product_ID, Txn_Date, Txn_Amount
+	HAVING COUNT(*) > 1;
+
+This query groups by the business key and shows duplicates with counts.
+
+Question 8: Detect Referential Integrity Violations with Customers_Master
+
+	SELECT st.Customer_ID
+	FROM Sales_Transactions st
+	LEFT JOIN Customers_Master cm
+    	ON st.Customer_ID = cm.CustomerID
+	WHERE cm.CustomerID IS NULL;
+
+This query lists Customer_IDs in Sales_Transactions not present in Customers_Master, violating referential integrity.
+
+
+
+
+
+
+
+
+
+
+
